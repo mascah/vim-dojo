@@ -41,7 +41,7 @@ lessons, which jump by words, to a character, or to a search match.
 Holding `j` or `l` to cross a long way. It feels quick, but you overshoot,
 come back, and spend more keys than a single jump would. If you press the same
 one of these four keys more than three times in a row, there is a better
-motion for it, and the dojo will point that out.
+motion for it, and the shed will point that out.
 
 ```json
 {

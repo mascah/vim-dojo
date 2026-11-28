@@ -30,7 +30,7 @@ Back in Normal mode, the cursor sits on the last character you typed.
 ## When to use it
 
 Leave Insert mode as soon as the text is typed. Moving, deleting, and
-repeating are Normal mode commands, one key away once you are out. The dojo
+repeating are Normal mode commands, one key away once you are out. The shed
 checks a goal when you are back in Normal mode, so every edit here ends with
 `Esc`.
 

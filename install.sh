@@ -1,14 +1,14 @@
 #!/bin/sh
-# Installs dojo from a GitHub release.
-#   curl -fsSL https://raw.githubusercontent.com/mascah/vim-dojo/main/install.sh | sh
-#   curl -fsSL https://raw.githubusercontent.com/mascah/vim-dojo/main/install.sh | sh -s -- v0.1.0
+# Installs shed from a GitHub release.
+#   curl -fsSL https://raw.githubusercontent.com/mascah/woodshed/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/mascah/woodshed/main/install.sh | sh -s -- v0.1.0
 set -eu
 
-releases=https://github.com/mascah/vim-dojo/releases
-dir=${VIM_DOJO_INSTALL_DIR:-$HOME/.local/bin}
+releases=https://github.com/mascah/woodshed/releases
+dir=${WOODSHED_INSTALL_DIR:-$HOME/.local/bin}
 
 fail() {
-	echo "vim-dojo: $1" >&2
+	echo "woodshed: $1" >&2
 	exit 1
 }
 
@@ -28,7 +28,7 @@ if [ $# -gt 0 ]; then
 else
 	url=$releases/latest/download
 fi
-archive=vim-dojo_${os}_${arch}.tar.gz
+archive=woodshed_${os}_${arch}.tar.gz
 
 if command -v curl >/dev/null 2>&1; then
 	fetch() { curl -fsSL -o "$2" "$1"; }
@@ -55,12 +55,12 @@ if [ -z "$want" ] || [ "$want" != "$got" ]; then
 	fail "$archive does not match checksums.txt; nothing was installed."
 fi
 
-tar -xzf "$tmp/$archive" -C "$tmp" dojo
+tar -xzf "$tmp/$archive" -C "$tmp" shed
 mkdir -p "$dir"
-mv "$tmp/dojo" "$dir/dojo"
-echo "Installed dojo in $dir."
+mv "$tmp/shed" "$dir/shed"
+echo "Installed shed in $dir."
 
 case ":$PATH:" in
 *":$dir:"*) ;;
-*) echo "$dir is not on your PATH; add it to run dojo." ;;
+*) echo "$dir is not on your PATH; add it to run shed." ;;
 esac

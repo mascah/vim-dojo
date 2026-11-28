@@ -10,13 +10,13 @@ on each commit.
 ## Commands
 
 ```sh
-just build     # ./dojo, which reads the lessons next to it
-just install   # link ~/.local/bin/dojo to this checkout's build
+just build     # ./shed, which reads the lessons next to it
+just install   # link ~/.local/bin/shed to this checkout's build
 just test      # the shell's Go tests and the runner's headless Vim suite
 just check     # gofmt, vet, both suites, and test/typing.sh; run before every commit
 ```
 
-`DOJO_SECTION=foundations just test` checks the drill solutions of one
+`WOODSHED_SECTION=foundations just test` checks the drill solutions of one
 section only. `test/typing.sh` types real keys into Vim through tmux, with
 pauses, and plays a round from the shell end to end; it is skipped where tmux
 is missing. CI runs `just check` on Linux, with Vim built from source once and cached.
@@ -48,7 +48,7 @@ version, `feat` the minor, and a breaking change as above. Merging the release
 pull request tags the release, writes `CHANGELOG.md` and creates the GitHub
 Release; GoReleaser, in the same workflow, attaches the binaries to it, and
 the workflow fails if `install.sh` cannot install one. The lessons and the Vim
-runtime are embedded in `dojo`, which writes them to the data directory when
+runtime are embedded in `shed`, which writes them to the data directory when
 it does not sit next to `lessons/`. `_snippets/` starts with `_` so that the
 go tool skips its Go files.
 

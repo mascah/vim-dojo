@@ -71,7 +71,7 @@ func between(width int, left, right string) string {
 
 func (m *model) header(w int, right string, crumbs ...string) string {
 	t := m.th
-	left := " " + gradient("VIM DOJO", t.accent, t.key)
+	left := " " + gradient("WOODSHED", t.accent, t.key)
 	for i, c := range crumbs {
 		style := t.fg(t.muted)
 		if i == len(crumbs)-1 {

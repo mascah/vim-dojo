@@ -1,4 +1,4 @@
-module github.com/mascah/vim-dojo
+module github.com/mascah/woodshed
 
 go 1.26.2
 
