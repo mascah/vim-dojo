@@ -51,7 +51,7 @@ jobs:
           TAG: ${{ steps.release.outputs.tag_name }}
         run: |
           dir=$(mktemp -d)
-          VIM_DOJO_INSTALL_DIR="$dir" sh install.sh "$TAG"
-          got=$("$dir/dojo" version)
+          WOODSHED_INSTALL_DIR="$dir" sh install.sh "$TAG"
+          got=$("$dir/shed" version)
           echo "$got"
-          test "$got" = "dojo ${TAG#v}"
+          test "$got" = "shed ${TAG#v}"

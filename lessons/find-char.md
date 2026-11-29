@@ -36,7 +36,7 @@ cursor and the target, and press `;` for each extra copy you need to pass.
 
 Typing `f,` again instead of `;`. It works, but it is two keys where one
 would do. And when `;` overshoots, `,` steps back one, so there is no need to
-start over. The dojo cannot set up an overshoot for you, so `,` gets no goals
+start over. The shed cannot set up an overshoot for you, so `,` gets no goals
 of its own here; remember it for real editing.
 
 ```json

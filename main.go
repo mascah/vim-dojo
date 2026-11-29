@@ -1,4 +1,4 @@
-// Command dojo is Vim Dojo's shell: the dashboard, lesson pages, and stats.
+// Command shed is Woodshed's shell: the dashboard, lesson pages, and stats.
 // A round runs in the learner's own Vim, which the shell starts on a request
 // file in the state directory and reads the records of when Vim exits.
 package main
@@ -29,7 +29,7 @@ import (
 // version is set by the release build with -ldflags -X.
 var version string
 
-// files are the lessons and the Vim runtime, built in so that dojo is one
+// files are the lessons and the Vim runtime, built in so that shed is one
 // file. The go tool skips directories starting with _, so the Go snippets
 // stay out of the build.
 //
@@ -46,7 +46,7 @@ func main() {
 		if v == "" || v == "(devel)" {
 			v = "dev"
 		}
-		fmt.Println("dojo", v)
+		fmt.Println("shed", v)
 		return
 	}
 	root, err := pluginRoot()
@@ -57,16 +57,16 @@ func main() {
 		}
 	}
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "dojo:", err)
+		fmt.Fprintln(os.Stderr, "shed:", err)
 		os.Exit(1)
 	}
 }
 
-// pluginRoot is VIM_DOJO_ROOT, the directory the dojo binary sits in when
+// pluginRoot is WOODSHED_ROOT, the directory the shed binary sits in when
 // the lessons are there, as in a checkout, or else the built-in files,
 // written out to the data directory, since Vim reads its runtime from disk.
 func pluginRoot() (string, error) {
-	if root := os.Getenv("VIM_DOJO_ROOT"); root != "" {
+	if root := os.Getenv("WOODSHED_ROOT"); root != "" {
 		return root, nil
 	}
 	exe, err := os.Executable()
@@ -84,12 +84,12 @@ func pluginRoot() (string, error) {
 	if home == "" {
 		home = filepath.Join(os.Getenv("HOME"), ".local", "share")
 	}
-	return unpack(files, filepath.Join(home, "vim-dojo"))
+	return unpack(files, filepath.Join(home, "woodshed"))
 }
 
 // unpack writes fsys to dir unless dir holds these files already, as its
 // stamp, a hash of them, says. They are written beside dir and swapped in,
-// so a dojo stopped halfway leaves the old files.
+// so a shed run stopped halfway leaves the old files.
 func unpack(fsys fs.FS, dir string) (string, error) {
 	sum := sha256.New()
 	err := fs.WalkDir(fsys, ".", func(path string, d fs.DirEntry, err error) error {
@@ -122,21 +122,21 @@ func unpack(fsys fs.FS, dir string) (string, error) {
 }
 
 func stateDir() string {
-	if dir := os.Getenv("VIM_DOJO_STATE_DIR"); dir != "" {
+	if dir := os.Getenv("WOODSHED_STATE_DIR"); dir != "" {
 		return dir
 	}
 	home := os.Getenv("XDG_STATE_HOME")
 	if home == "" {
 		home = filepath.Join(os.Getenv("HOME"), ".local", "state")
 	}
-	return filepath.Join(home, "vim-dojo")
+	return filepath.Join(home, "woodshed")
 }
 
 func drillDir() string {
-	if dir := os.Getenv("VIM_DOJO_DRILL_DIR"); dir != "" {
+	if dir := os.Getenv("WOODSHED_DRILL_DIR"); dir != "" {
 		return dir
 	}
-	return filepath.Join(os.Getenv("HOME"), ".vim", "vim-dojo", "drills")
+	return filepath.Join(os.Getenv("HOME"), ".vim", "woodshed", "drills")
 }
 
 type screen int
@@ -474,8 +474,8 @@ func (m *model) start(p Planned, fromSession bool) tea.Cmd {
 	}
 	cmd := exec.Command("vim",
 		"-c", "set runtimepath^="+vimEscape(m.catalog.Root),
-		"-c", "runtime plugin/vim_dojo.vim", // :DojoNote, if not installed as a package
-		"-c", "call vim_dojo#Run("+vimString(path)+")")
+		"-c", "runtime plugin/woodshed.vim", // :ShedNote, if not installed as a package
+		"-c", "call woodshed#Run("+vimString(path)+")")
 	return tea.ExecProcess(cmd, func(err error) tea.Msg { return roundDone{p, request, before, fromSession, err} })
 }
 
@@ -584,7 +584,7 @@ func (m *model) View() tea.View {
 	// Whatever a screen drew, nothing reaches past the window.
 	v := tea.NewView(lipgloss.NewStyle().MaxWidth(m.width).MaxHeight(m.height).Render(content))
 	v.AltScreen = true
-	v.WindowTitle = "Vim Dojo"
+	v.WindowTitle = "Woodshed"
 	return v
 }
 

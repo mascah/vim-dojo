@@ -8,17 +8,17 @@ if ! command -v tmux >/dev/null 2>&1; then
 fi
 root=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
-session=dojo-typing-$$
+session=shed-typing-$$
 trap 'tmux kill-session -t "$session" 2>/dev/null; rm -rf "$tmp"' EXIT
 failed=0
 
 cat > "$tmp/vimrc" <<EOF
 set updatetime=100
 autocmd CursorHold * let g:held = 1
-let g:vim_dojo_state_dir = '$tmp/state'
-let g:vim_dojo_demo_delay = 0
+let g:woodshed_state_dir = '$tmp/state'
+let g:woodshed_demo_delay = 0
 function! Goal(drill) abort
-  call vim_dojo#Start({'kind': 'free', 'lesson': '', 'goals': [a:drill]})
+  call woodshed#Start({'kind': 'free', 'lesson': '', 'goals': [a:drill]})
 endfunction
 set runtimepath^=$root
 EOF
@@ -82,7 +82,7 @@ tmux send-keys -t "$session" ':qa!' Enter
 # shell-round, end to end: the shell starts Vim, here a wrapper with the
 # same vimrc, on a custom lesson of ten goals; solving them all returns to
 # the dashboard with the last round's line and the lesson shaky.
-if command -v go >/dev/null 2>&1 && (cd "$root" && go build -o "$tmp/dojo" .); then
+if command -v go >/dev/null 2>&1 && (cd "$root" && go build -o "$tmp/shed" .); then
   mkdir -p "$tmp/bin" "$tmp/drills"
   printf '#!/bin/sh\nexec %s -Nu %s -i NONE -n "$@"\n' "$(command -v vim)" "$tmp/vimrc" > "$tmp/bin/vim"
   chmod +x "$tmp/bin/vim"
@@ -90,7 +90,7 @@ if command -v go >/dev/null 2>&1 && (cd "$root" && go build -o "$tmp/dojo" .); t
     > "$tmp/drills/beta.json"
   tmux kill-session -t "$session" 2>/dev/null
   tmux new-session -d -s "$session" -x 100 -y 30 \
-    "PATH='$tmp/bin':\$PATH VIM_DOJO_ROOT='$root' VIM_DOJO_STATE_DIR='$tmp/shell' VIM_DOJO_DRILL_DIR='$tmp/drills' '$tmp/dojo'"
+    "PATH='$tmp/bin':\$PATH WOODSHED_ROOT='$root' WOODSHED_STATE_DIR='$tmp/shell' WOODSHED_DRILL_DIR='$tmp/drills' '$tmp/shed'"
   check shell-map 'Start today'
   # The Custom section, into it, and start: a custom lesson has no page.
   tmux send-keys -t "$session" G Enter Enter

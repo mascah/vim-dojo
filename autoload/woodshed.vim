@@ -21,19 +21,19 @@ let s:scroll = 8
 " quits Vim when it is done. The request names its goals by lesson, as
 " generated or as a drill id; `drills` is the custom drill directory, so
 " both sides read the same one. A drill that no longer loads is left out.
-function! vim_dojo#Run(path) abort
+function! woodshed#Run(path) abort
   if !has('patch-9.1.0597')
     " KeyInputPre arrived in 9.1.0563 and its typedchar, which the key count
     " relies on, in 9.1.0597.
-    echohl ErrorMsg | echo 'Vim Dojo needs Vim 9.1.0597 or later.' | echohl None
+    echohl ErrorMsg | echo 'Woodshed needs Vim 9.1.0597 or later.' | echohl None
     return
   endif
   let round = json_decode(join(readfile(a:path), "\n"))
-  let g:vim_dojo_state_dir = fnamemodify(a:path, ':p:h')
-  let g:vim_dojo_drill_dir = round.drills
+  let g:woodshed_state_dir = fnamemodify(a:path, ':p:h')
+  let g:woodshed_drill_dir = round.drills
   let s:run = 1
   let drills = {}
-  for lesson in vim_dojo#drills#Lessons()
+  for lesson in woodshed#drills#Lessons()
     for drill in lesson.drills
       let drills[lesson.id . ' ' . drill.id] = drill
     endfor
@@ -42,10 +42,10 @@ function! vim_dojo#Run(path) abort
         \ : get(drills, goal.lesson . ' ' . goal.drill, {})})
   call filter(round.goals, '!empty(v:val)')
   if empty(round.goals)
-    echohl ErrorMsg | echo 'Vim Dojo: none of this round''s drills load; see :messages.' | echohl None
+    echohl ErrorMsg | echo 'Woodshed: none of this round''s drills load; see :messages.' | echohl None
     return
   endif
-  call vim_dojo#Start(round)
+  call woodshed#Start(round)
   " The empty tab Vim started with would be left behind on :q.
   silent! tabonly
 endfunction
@@ -56,10 +56,10 @@ endfunction
 " `section`, the section's `name`, and in `place` the lessons a pass places.
 " A `limit` in seconds ends the round there, if its goals last that long.
 " A `count` larger than the goals repeats them up to that many.
-function! vim_dojo#Start(round) abort
+function! woodshed#Start(round) abort
   call s:StopDemo()
   let lessons = {}
-  for lesson in vim_dojo#drills#Lessons()
+  for lesson in woodshed#drills#Lessons()
     let lessons[lesson.id] = lesson
   endfor
   call s:Open()
@@ -79,16 +79,16 @@ function! s:Resume() abort
 endfunction
 
 " The drill being practised, as the test suite and any tooling can read it.
-function! vim_dojo#Task() abort
+function! woodshed#Task() abort
   return deepcopy(get(s:session, 'task', {}))
 endfunction
 
-function! vim_dojo#Note(first, last, note) abort
-  let path = vim_dojo#progress#Note(getline(a:first, a:last), &filetype, a:note)
+function! woodshed#Note(first, last, note) abort
+  let path = woodshed#progress#Note(getline(a:first, a:last), &filetype, a:note)
   if empty(path)
-    echohl ErrorMsg | echo 'Vim Dojo could not save the note.' | echohl None
+    echohl ErrorMsg | echo 'Woodshed could not save the note.' | echohl None
   else
-    echo 'Saved to the Vim Dojo inbox: ' . fnamemodify(path, ':~')
+    echo 'Saved to the Woodshed inbox: ' . fnamemodify(path, ':~')
   endif
 endfunction
 
@@ -128,15 +128,15 @@ endfunction
 
 function! s:Scratch() abort
   setlocal buftype=nofile bufhidden=wipe noswapfile noundofile nobuflisted
-  command! -buffer DojoCheck call vim_dojo#Action('check')
-  command! -buffer DojoHint call vim_dojo#Action('hint')
-  command! -buffer DojoReset call vim_dojo#Action('reset')
-  command! -buffer DojoSkip call vim_dojo#Action('skip')
-  command! -buffer DojoNext call vim_dojo#Action('next')
-  command! -buffer DojoClose call vim_dojo#Action('close')
-  nnoremap <buffer> <silent> <LocalLeader>h <Cmd>DojoHint<CR>
-  nnoremap <buffer> <silent> <LocalLeader>r <Cmd>DojoReset<CR>
-  nnoremap <buffer> <silent> <LocalLeader>s <Cmd>DojoSkip<CR>
+  command! -buffer ShedCheck call woodshed#Action('check')
+  command! -buffer ShedHint call woodshed#Action('hint')
+  command! -buffer ShedReset call woodshed#Action('reset')
+  command! -buffer ShedSkip call woodshed#Action('skip')
+  command! -buffer ShedNext call woodshed#Action('next')
+  command! -buffer ShedClose call woodshed#Action('close')
+  nnoremap <buffer> <silent> <LocalLeader>h <Cmd>ShedHint<CR>
+  nnoremap <buffer> <silent> <LocalLeader>r <Cmd>ShedReset<CR>
+  nnoremap <buffer> <silent> <LocalLeader>s <Cmd>ShedSkip<CR>
 endfunction
 
 function! s:EditWindow() abort
@@ -151,7 +151,7 @@ endfunction
 " function. Mode is tracked with autocommands because mode() inside
 " KeyInputPre is unreliable outside a terminal.
 function! s:Capture() abort
-  augroup vim_dojo_capture
+  augroup woodshed_capture
     autocmd!
     autocmd InsertEnter * let s:modes[-1] = 'i'
     autocmd InsertLeave * let s:modes[-1] = 'n'
@@ -197,7 +197,7 @@ function! s:Streams() abort
   let streams = {'n': '', 'i': '', 'c': join(s:session.commands, "\n")}
   for [mode, key] in s:session.log
     if mode !=# 'c'
-      let streams[mode] .= vim_dojo#drills#Code(key)
+      let streams[mode] .= woodshed#drills#Code(key)
     endif
   endfor
   return streams
@@ -229,7 +229,7 @@ function! s:OpenRound(round) abort
       if get(goal, 'generated')
         call add(tasks, remove(generated[get(goal, 'lesson', round.lesson)], 0))
       else
-        let s:session.task = vim_dojo#drills#Instance(goal)
+        let s:session.task = woodshed#drills#Instance(goal)
         call s:Prepare()
         call add(tasks, s:session.task)
       endif
@@ -257,7 +257,7 @@ endfunction
 function! s:OpenTask() abort
   call s:StopDemo()
   let task = s:session.tasks[s:session.index]
-  call extend(s:session, {'task': task, 'attempt': vim_dojo#progress#Attempt(),
+  call extend(s:session, {'task': task, 'attempt': woodshed#progress#Attempt(),
         \ 'hinted': 0, 'step': 0, 'hint': 0, 'feedback': []})
   call s:Save('started')
   if s:session.demo_first && s:session.index == 0 && has_key(task, 'tokens') && !get(task, 'custom')
@@ -274,7 +274,7 @@ endfunction
 " somewhere fresh when nothing fits there.
 function! s:Generated(lesson, goals) abort
   let names = filter(map(copy(a:goals), 'get(v:val, "snippet", "")'), '!empty(v:val)')
-  let snippets = filter(vim_dojo#drills#Suits(a:lesson, len(a:goals)),
+  let snippets = filter(woodshed#drills#Suits(a:lesson, len(a:goals)),
         \ {_, snippet -> empty(names) || index(names, snippet.name) >= 0})
   let walks = !empty(filter(flattennew(map(copy(a:lesson.keys), 'split(v:val[0])')),
         \ 'index(["h", "j", "k", "l", "x"], v:val) >= 0'))
@@ -282,7 +282,7 @@ function! s:Generated(lesson, goals) abort
   for snippet in slice(snippets, first) + slice(snippets, 0, first)
     let [tasks, seen, tried, from, misses] = [[], {}, {}, [], 0]
     while len(tasks) < len(a:goals) && misses < 160
-      let task = vim_dojo#drills#Draw(a:lesson, snippet, from, tried)
+      let task = woodshed#drills#Draw(a:lesson, snippet, from, tried)
       if s:Keep(task, seen, walks)
         call add(tasks, task)
         let [from, misses] = [task.moves ? task.target : [], 0]
@@ -295,7 +295,7 @@ function! s:Generated(lesson, goals) abort
       return tasks
     endif
   endfor
-  throw 'Vim Dojo: no snippet fills a round of ' . a:lesson.id
+  throw 'Woodshed: no snippet fills a round of ' . a:lesson.id
 endfunction
 
 " A cursor goal must move the cursor and leave the text; an edit must change
@@ -314,7 +314,7 @@ function! s:Keep(task, seen, walks) abort
   let s:session.task = a:task
   try
     call s:Prepare()
-  catch /^Vim Dojo:/
+  catch /^Woodshed:/
     return 0
   endtry
   let [lines, expected] = [a:task.lines, a:task.expected]
@@ -427,14 +427,14 @@ function! s:Prepare() abort
   if has_key(task, 'tokens') && !get(task, 'custom') && type(get(task, 'target')) != v:t_list
     let [task.expected, end, error] = s:Isolated({-> s:Play(task.tokens)})
     if !empty(error)
-      throw printf('Vim Dojo: the solution for %s failed: %s', task.id, error)
+      throw printf('Woodshed: the solution for %s failed: %s', task.id, error)
     elseif has_key(task, 'destination')
       if task.expected !=# task.lines
-        throw 'Vim Dojo: the jump drill ' . task.id . ' changes the buffer'
+        throw 'Woodshed: the jump drill ' . task.id . ' changes the buffer'
       endif
     elseif task.expected ==# task.lines
       if end ==# task.position
-        throw 'Vim Dojo: the solution for ' . task.id . ' changes nothing'
+        throw 'Woodshed: the solution for ' . task.id . ' changes nothing'
       endif
       let task.target = end
     endif
@@ -497,7 +497,7 @@ function! s:Play(tokens) abort
   let error = ''
   clearjumps
   try
-    call feedkeys(vim_dojo#drills#Raw(a:tokens), 'ntx')
+    call feedkeys(woodshed#drills#Raw(a:tokens), 'ntx')
   catch
     let error = v:exception
   finally
@@ -620,24 +620,24 @@ endfunction
 function! s:Highlight() abort
   call s:Unmark()
   let task = s:session.task
-  if !get(g:, 'vim_dojo_highlight', 1) || get(task, 'locate', 0) || has_key(task, 'destination')
+  if !get(g:, 'woodshed_highlight', 1) || get(task, 'locate', 0) || has_key(task, 'destination')
     return
   endif
-  highlight default link DojoTarget DiffText
+  highlight default link ShedTarget DiffText
   if type(get(task, 'target')) == v:t_list
-    call add(w:dojo_matches, matchaddpos('DojoTarget', [get(task, 'line') ? task.target[0] : task.target]))
+    call add(w:woodshed_matches, matchaddpos('ShedTarget', [get(task, 'line') ? task.target[0] : task.target]))
     return
   endif
   for pattern in get(task, 'marks', s:Changes(task.lines, task.expected))
-    call add(w:dojo_matches, matchadd('DojoTarget', pattern))
+    call add(w:woodshed_matches, matchadd('ShedTarget', pattern))
   endfor
 endfunction
 
 function! s:Unmark() abort
-  for id in get(w:, 'dojo_matches', [])
+  for id in get(w:, 'woodshed_matches', [])
     silent! call matchdelete(id)
   endfor
-  let w:dojo_matches = []
+  let w:woodshed_matches = []
 endfunction
 
 function! s:Changes(old, new) abort
@@ -687,7 +687,7 @@ function! s:Span(old, new) abort
   return [start, end]
 endfunction
 
-function! vim_dojo#Action(action) abort
+function! woodshed#Action(action) abort
   if empty(s:session) || !has_key(s:session, 'edit_buf')
         \ || index([s:session.edit_buf, s:session.panel_buf], bufnr('%')) < 0
     return
@@ -706,7 +706,7 @@ function! vim_dojo#Action(action) abort
       call s:Close()
     endif
   elseif !empty(s:session.demo) && a:action !=# 'skip'
-    " Any dojo key during a demo ends it and hands the goal over.
+    " Any shed key during a demo ends it and hands the goal over.
     call s:StopDemo()
     call s:Reset()
   elseif a:action ==# 'check'
@@ -726,7 +726,7 @@ endfunction
 function! s:Close() abort
   call s:StopDemo()
   call timer_stop(get(s:session, 'limit_timer', -1))
-  autocmd! vim_dojo_capture
+  autocmd! woodshed_capture
   if get(s:, 'run')
     confirm qall
     return
@@ -768,7 +768,7 @@ function! s:Check(report) abort
           \ + s:Diff(actual, task.expected)
   elseif jumped && step == 0 && line('.') == task.position[0]
         \ && !empty(filter(getjumplist()[0], {_, jump -> jump.lnum == task.destination}))
-    " Both stops typed before the dojo saw the first, as a fast typist can.
+    " Both stops typed before the shed saw the first, as a fast typist can.
     return s:Solved()
   elseif jumped && step == 0 && line('.') != task.destination
     let feedback = ['Move the cursor onto the definition.']
@@ -808,7 +808,7 @@ endfunction
 function! s:Finish(clean, keys) abort
   let task = s:session.task
   let entry = {'clean': a:clean, 'keys': a:keys, 'par': get(task, 'par', -1), 'hinted': s:session.hinted,
-        \ 'goal': task.goal, 'solution': has_key(task, 'tokens') ? vim_dojo#drills#Show(task.tokens) : task.keys,
+        \ 'goal': task.goal, 'solution': has_key(task, 'tokens') ? woodshed#drills#Show(task.tokens) : task.keys,
         \ 'advice': a:clean || a:keys < 0 ? [] : s:Advice(s:Streams())}
   call add(s:session.results, entry)
   let s:session.last = 'Last: ' . s:Outcome(entry)
@@ -879,7 +879,7 @@ function! s:Advice(streams) abort
   if !empty(repeated)
     return [printf('You pressed %s %d times in a row; a count like %d%s, or a bigger motion, does it at once.',
           \ repeated[1], len(repeated[0]), len(repeated[0]), repeated[1])]
-  elseif a:streams.n . a:streams.i =~# '[' . vim_dojo#drills#Code('<Left><Right><Up><Down>') . ']'
+  elseif a:streams.n . a:streams.i =~# '[' . woodshed#drills#Code('<Left><Right><Up><Down>') . ']'
     return ['Arrow keys work, but h j k l and motions keep your hands on the home row.']
   elseif a:streams.n =~# '\Cxxx'
     return ['Repeated x deletes one character at a time; dw, a text object, or a count does it in one.']
@@ -902,7 +902,7 @@ function! s:Hint() abort
   let s:session.hinted = 1
   let s:session.hint += 1
   if s:session.hint == 1 || !has_key(task, 'tokens') || get(task, 'custom')
-    let s:session.feedback = ['Hint  ' . (has_key(task, 'tokens') ? vim_dojo#drills#Show(task.tokens) : task.keys)]
+    let s:session.feedback = ['Hint  ' . (has_key(task, 'tokens') ? woodshed#drills#Show(task.tokens) : task.keys)]
     call s:Render()
   else
     call s:Demo()
@@ -918,7 +918,7 @@ function! s:Demo() abort
   let s:session.demo = {'frames': frames, 'shown': 0, 'timer': -1}
   let s:session.feedback = []
   call s:Render()
-  let delay = get(g:, 'vim_dojo_demo_delay', 400)
+  let delay = get(g:, 'woodshed_demo_delay', 400)
   if delay <= 0
     call s:EndDemo()
   else
@@ -933,7 +933,7 @@ function! s:DemoStep(timer) abort
     return
   endif
   if demo.shown == len(demo.frames)
-    " Hand over only from Normal mode, so the mode the dojo tracks is true.
+    " Hand over only from Normal mode, so the mode the shed tracks is true.
     " :stopinsert does not act from a timer while Insert mode waits for a key,
     " so queue an <Esc>; the next tick finds Normal mode.
     if mode() =~# '^[iR]'
@@ -984,7 +984,7 @@ function! s:Save(result, ...) abort
 endfunction
 
 function! s:Write(record, ...) abort
-  let saved = vim_dojo#progress#Record(a:0 ? a:1 : vim_dojo#progress#Attempt(), a:record)
+  let saved = woodshed#progress#Record(a:0 ? a:1 : woodshed#progress#Attempt(), a:record)
   let s:session.warning = saved ? '' : 'Progress could not be saved to disk.'
 endfunction
 
@@ -995,7 +995,7 @@ function! s:Title() abort
         \ : kind ==# 'review' ? 'Review  ' . lesson.title
         \ : kind ==# 'section' ? 'Section review  ' . s:session.round.name
         \ : kind ==# 'mixed' ? 'Mixed practice' : 'Free practice'
-  return 'Vim Dojo  ·  ' . title
+  return 'Woodshed  ·  ' . title
 endfunction
 
 " How many goals were clean, the time taken, each goal that was not clean
@@ -1022,7 +1022,7 @@ function! s:Summary() abort
   if !empty(advice)
     call extend(lines, [''] + advice[0])
   endif
-  return lines + ['', 'Enter / :DojoNext  Back to the dashboard']
+  return lines + ['', 'Enter / :ShedNext  Back to the dashboard']
 endfunction
 
 function! s:Render() abort
@@ -1050,12 +1050,12 @@ function! s:Render() abort
     call extend(lines, [goal, ''])
     let demo = s:session.demo
     if !empty(demo)
-      call add(lines, 'Watch  ' . vim_dojo#drills#Show(task.tokens[: demo.shown - 1]))
+      call add(lines, 'Watch  ' . woodshed#drills#Show(task.tokens[: demo.shown - 1]))
       call add(lines, 'The goal is yours when the demo ends.')
     else
       call extend(lines, s:session.feedback)
       let leader = keytrans(get(g:, 'maplocalleader', '\'))
-      call add(lines, printf('%sh Hint   %sr Reset   %ss Skip   :DojoClose', leader, leader, leader))
+      call add(lines, printf('%sh Hint   %sr Reset   %ss Skip   :ShedClose', leader, leader, leader))
     endif
   endif
   if !empty(s:session.warning)
@@ -1076,7 +1076,7 @@ function! s:Render() abort
   let ours = s:session.summary
   for win in [s:session.edit, s:session.panel]
     " A list, not '|': :nunmap would swallow '| endif' as part of the lhs.
-    call win_execute(win, ours ? 'nnoremap <buffer> <silent> <CR> <Cmd>DojoNext<CR>'
-          \ : ['if maparg("<CR>", "n", 0, 1)->get("rhs", "") =~# "DojoNext"', 'nunmap <buffer> <CR>', 'endif'])
+    call win_execute(win, ours ? 'nnoremap <buffer> <silent> <CR> <Cmd>ShedNext<CR>'
+          \ : ['if maparg("<CR>", "n", 0, 1)->get("rhs", "") =~# "ShedNext"', 'nunmap <buffer> <CR>', 'endif'])
   endfor
 endfunction

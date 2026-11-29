@@ -26,7 +26,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-      # apt's Vim is older than the 9.1.0597 the dojo needs, so the Vim it is
+      # apt's Vim is older than the 9.1.0597 the shed needs, so the Vim it is
       # developed on is built from source into ~/vim-<version>, once per
       # runner image, and restored from the cache after that.
       - id: image

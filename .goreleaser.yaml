@@ -1,11 +1,11 @@
 version: 2
 
-project_name: vim-dojo
+project_name: woodshed
 
 builds:
-  - id: dojo
+  - id: shed
     main: .
-    binary: dojo
+    binary: shed
     # Pure Go, so every target cross-compiles from one Linux runner.
     env:
       - CGO_ENABLED=0
@@ -22,12 +22,12 @@ builds:
       - -X main.version={{ .Version }}
 
 archives:
-  - id: vim-dojo
+  - id: woodshed
     # No version in the name, so releases/latest/download/<name> always works
     # for install.sh.
     name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"
     formats: [tar.gz]
-    # The lessons and the Vim runtime are built into dojo.
+    # The lessons and the Vim runtime are built into shed.
     files:
       - README.md
 

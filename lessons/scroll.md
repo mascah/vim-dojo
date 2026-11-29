@@ -11,7 +11,7 @@ when you do not know exactly where the thing you want is.
 
 ## Example
 
-In the dojo, the practice window always moves eight lines, so the goals do
+In the shed, the practice window always moves eight lines, so the goals do
 not depend on the size of your window. The cursor, shown as `[ ]`, is on
 line 3:
 
