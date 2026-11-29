@@ -1,14 +1,14 @@
 #!/bin/sh
 # Installs shed from a GitHub release.
-#   curl -fsSL https://raw.githubusercontent.com/mascah/woodshed/main/install.sh | sh
-#   curl -fsSL https://raw.githubusercontent.com/mascah/woodshed/main/install.sh | sh -s -- v0.1.0
+#   curl -fsSL https://raw.githubusercontent.com/mascah/vimshed/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/mascah/vimshed/main/install.sh | sh -s -- v0.1.0
 set -eu
 
-releases=https://github.com/mascah/woodshed/releases
-dir=${WOODSHED_INSTALL_DIR:-$HOME/.local/bin}
+releases=https://github.com/mascah/vimshed/releases
+dir=${VIMSHED_INSTALL_DIR:-$HOME/.local/bin}
 
 fail() {
-	echo "woodshed: $1" >&2
+	echo "vimshed: $1" >&2
 	exit 1
 }
 
@@ -28,7 +28,7 @@ if [ $# -gt 0 ]; then
 else
 	url=$releases/latest/download
 fi
-archive=woodshed_${os}_${arch}.tar.gz
+archive=vimshed_${os}_${arch}.tar.gz
 
 if command -v curl >/dev/null 2>&1; then
 	fetch() { curl -fsSL -o "$2" "$1"; }

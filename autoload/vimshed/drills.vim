@@ -15,7 +15,7 @@ endfunction
 
 " Every lesson in outline order, each with its scenarios as `drills`.
 " Custom drills join their declared lesson, or stand as a lesson of their own.
-function! woodshed#drills#Lessons() abort
+function! vimshed#drills#Lessons() abort
   if empty(s:lessons)
     let s:lessons = s:Read()
   endif
@@ -40,7 +40,7 @@ function! s:Read() abort
   let lessons = []
   for section in s:Outline()
     for id in section.lessons
-      let lesson = woodshed#drills#Lesson(s:root . '/lessons/' . id . '.md')
+      let lesson = vimshed#drills#Lesson(s:root . '/lessons/' . id . '.md')
       let lesson.section = section.id
       for drill in lesson.drills
         call extend(drill, {'section': section.id, 'lesson': id})
@@ -54,12 +54,12 @@ endfunction
 " A lesson file is its page in Markdown, ending with one ```json block that
 " holds the lesson: id, title, keys as [key, what it does] pairs, and its
 " generators and scenarios. The page is everything above that block.
-function! woodshed#drills#Lesson(path) abort
+function! vimshed#drills#Lesson(path) abort
   let lines = readfile(a:path)
   let open = len(lines) - 1 - match(reverse(copy(lines)), '^```json\s*$')
   let close = match(lines, '^```\s*$', open + 1)
   if open >= len(lines) || close < 0 || !empty(filter(lines[close + 1 :], 'v:val =~# "\\S"'))
-    throw 'Woodshed: ' . a:path . ' does not end with one ```json block'
+    throw 'Vimshed: ' . a:path . ' does not end with one ```json block'
   endif
   let lesson = json_decode(join(lines[open + 1 : close - 1], "\n"))
   let page = lines[: open - 1]
@@ -71,7 +71,7 @@ endfunction
 
 " Fills a drill's template variables and works out everything that can be
 " known before the drill is played: start cursor, solution keys and par.
-function! woodshed#drills#Instance(drill) abort
+function! vimshed#drills#Instance(drill) abort
   let task = deepcopy(a:drill)
   if has_key(task, 'vars')
     let pick = s:Variant(task.vars)
@@ -81,7 +81,7 @@ function! woodshed#drills#Instance(drill) abort
   endif
   let task.position = has_key(task, 'start') ? s:Position(task.lines, task.start) : [1, 1]
   if has_key(task, 'solution')
-    let task.tokens = woodshed#drills#Tokens(task.solution)
+    let task.tokens = vimshed#drills#Tokens(task.solution)
     let task.par = len(task.tokens)
   endif
   if has_key(task, 'find')
@@ -117,7 +117,7 @@ endfunction
 
 " Realistic text that generated goals are placed on, one snippet per file,
 " its filetype taken from the extension.
-function! woodshed#drills#Snippets() abort
+function! vimshed#drills#Snippets() abort
   if empty(s:snippets)
     let dir = s:root . '/_snippets'
     let names = readdir(dir, {name -> has_key(s:filetypes, fnamemodify(name, ':e'))})
@@ -129,9 +129,9 @@ endfunction
 
 " The snippets a lesson is offered: those of its filetypes, and for a lesson
 " that edits, only those where its generators find at least `count` places.
-function! woodshed#drills#Suits(lesson, count) abort
+function! vimshed#drills#Suits(lesson, count) abort
   let filetypes = get(a:lesson, 'snippets', [])
-  return filter(woodshed#drills#Snippets(), {_, snippet -> (empty(filetypes) || index(filetypes, snippet.ft) >= 0)
+  return filter(vimshed#drills#Snippets(), {_, snippet -> (empty(filetypes) || index(filetypes, snippet.ft) >= 0)
         \ && (get(a:lesson, 'moves') || s:Count(a:lesson, snippet.lines) >= a:count)})
 endfunction
 
@@ -153,7 +153,7 @@ endfunction
 " place's text and {1} to {9} its submatches. Returns {} when no place fits.
 " An edit never draws a generator's place listed in `tried`, and adds the one
 " it draws, so a round runs out of places rather than drawing them again.
-function! woodshed#drills#Draw(lesson, snippet, from, tried) abort
+function! vimshed#drills#Draw(lesson, snippet, from, tried) abort
   let generator = s:Pick(a:lesson.generators)
   let moves = get(a:lesson, 'moves', v:false)
   let places = has_key(generator, 'at') ? matchstrlist(a:snippet.lines, generator.at, {'submatches': v:true}) : []
@@ -185,7 +185,7 @@ function! woodshed#drills#Draw(lesson, snippet, from, tried) abort
         \ 'ft': a:snippet.ft, 'snippet': a:snippet.name, 'lines': a:snippet.lines, 'moves': moves,
         \ 'solution': s:Fill(generator.keys, pick),
         \ 'goal': s:Fill(get(generator, 'goal', 'Move onto the highlighted character.'), pick)}
-  let task.tokens = woodshed#drills#Tokens(task.solution)
+  let task.tokens = vimshed#drills#Tokens(task.solution)
   let task.par = len(task.tokens)
   if moves
     let task.position = from
@@ -232,7 +232,7 @@ endfunction
 
 " Solutions are written in key notation, such as ci"ratchet<Esc>. A literal
 " < in the text is written <lt>.
-function! woodshed#drills#Tokens(keys) abort
+function! vimshed#drills#Tokens(keys) abort
   let tokens = []
   let rest = a:keys
   while !empty(rest)
@@ -243,12 +243,12 @@ function! woodshed#drills#Tokens(keys) abort
   return tokens
 endfunction
 
-function! woodshed#drills#Raw(tokens) abort
+function! vimshed#drills#Raw(tokens) abort
   return join(map(copy(a:tokens), {_, token -> token =~# '^' . s:special . '$'
         \ ? eval('"\' . token . '"') : token}), '')
 endfunction
 
-function! woodshed#drills#Show(tokens) abort
+function! vimshed#drills#Show(tokens) abort
   return join(map(copy(a:tokens), {_, token -> token ==# '<lt>' ? '<' : token =~# '^\%( \|<Space>\)$' ? '␣' : token}))
 endfunction
 
@@ -256,7 +256,7 @@ let s:codes = {}
 
 " Turns each key name such as <Left> into one character, so a pattern like
 " [hjkl] over typed keys cannot match the l inside it.
-function! woodshed#drills#Code(text) abort
+function! vimshed#drills#Code(text) abort
   return substitute(a:text, '<[A-Za-z][-A-Za-z0-9]*>', '\=s:Code(submatch(0))', 'g')
 endfunction
 
@@ -268,7 +268,7 @@ function! s:Code(name) abort
 endfunction
 
 function! s:Custom(lessons) abort
-  let dir = expand(get(g:, 'woodshed_drill_dir', empty($WOODSHED_DRILL_DIR) ? '~/.vim/woodshed/drills' : $WOODSHED_DRILL_DIR))
+  let dir = expand(get(g:, 'vimshed_drill_dir', empty($VIMSHED_DRILL_DIR) ? '~/.vim/vimshed/drills' : $VIMSHED_DRILL_DIR))
   if !isdirectory(dir)
     return []
   endif
@@ -332,11 +332,11 @@ function! s:Custom(lessons) abort
       if has_key(clean, 'target')
         let clean.expected = copy(clean.lines)
       endif
-      call woodshed#drills#Instance(clean)
+      call vimshed#drills#Instance(clean)
       call add(drills, clean)
       call add(ids, clean.id)
     catch
-      echomsg 'Woodshed skipped ' . name . ' (' . v:exception . ')'
+      echomsg 'Vimshed skipped ' . name . ' (' . v:exception . ')'
     endtry
   endfor
   return drills

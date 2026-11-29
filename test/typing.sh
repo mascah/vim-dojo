@@ -15,10 +15,10 @@ failed=0
 cat > "$tmp/vimrc" <<EOF
 set updatetime=100
 autocmd CursorHold * let g:held = 1
-let g:woodshed_state_dir = '$tmp/state'
-let g:woodshed_demo_delay = 0
+let g:vimshed_state_dir = '$tmp/state'
+let g:vimshed_demo_delay = 0
 function! Goal(drill) abort
-  call woodshed#Start({'kind': 'free', 'lesson': '', 'goals': [a:drill]})
+  call vimshed#Start({'kind': 'free', 'lesson': '', 'goals': [a:drill]})
 endfunction
 set runtimepath^=$root
 EOF
@@ -90,7 +90,7 @@ if command -v go >/dev/null 2>&1 && (cd "$root" && go build -o "$tmp/shed" .); t
     > "$tmp/drills/beta.json"
   tmux kill-session -t "$session" 2>/dev/null
   tmux new-session -d -s "$session" -x 100 -y 30 \
-    "PATH='$tmp/bin':\$PATH WOODSHED_ROOT='$root' WOODSHED_STATE_DIR='$tmp/shell' WOODSHED_DRILL_DIR='$tmp/drills' '$tmp/shed'"
+    "PATH='$tmp/bin':\$PATH VIMSHED_ROOT='$root' VIMSHED_STATE_DIR='$tmp/shell' VIMSHED_DRILL_DIR='$tmp/drills' '$tmp/shed'"
   check shell-map 'Start today'
   # The Custom section, into it, and start: a custom lesson has no page.
   tmux send-keys -t "$session" G Enter Enter

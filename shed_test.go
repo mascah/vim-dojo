@@ -580,14 +580,14 @@ func TestSizes(t *testing.T) {
 // TestUnpack writes the built-in files once, leaves them while the stamp
 // matches, and replaces them for another build's.
 func TestUnpack(t *testing.T) {
-	dir := filepath.Join(t.TempDir(), "woodshed")
+	dir := filepath.Join(t.TempDir(), "vimshed")
 	if _, err := unpack(files, dir); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := Load(dir, filepath.Join(t.TempDir(), "drills")); err != nil {
 		t.Fatal(err)
 	}
-	for _, f := range []string{"autoload/woodshed.vim", "plugin/woodshed.vim", "_snippets/cli.go"} {
+	for _, f := range []string{"autoload/vimshed.vim", "plugin/vimshed.vim", "_snippets/cli.go"} {
 		if _, err := os.Stat(filepath.Join(dir, f)); err != nil {
 			t.Error(err)
 		}

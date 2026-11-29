@@ -1,4 +1,4 @@
-// Command shed is Woodshed's shell: the dashboard, lesson pages, and stats.
+// Command shed is Vimshed's shell: the dashboard, lesson pages, and stats.
 // A round runs in the learner's own Vim, which the shell starts on a request
 // file in the state directory and reads the records of when Vim exits.
 package main
@@ -62,11 +62,11 @@ func main() {
 	}
 }
 
-// pluginRoot is WOODSHED_ROOT, the directory the shed binary sits in when
+// pluginRoot is VIMSHED_ROOT, the directory the shed binary sits in when
 // the lessons are there, as in a checkout, or else the built-in files,
 // written out to the data directory, since Vim reads its runtime from disk.
 func pluginRoot() (string, error) {
-	if root := os.Getenv("WOODSHED_ROOT"); root != "" {
+	if root := os.Getenv("VIMSHED_ROOT"); root != "" {
 		return root, nil
 	}
 	exe, err := os.Executable()
@@ -84,7 +84,7 @@ func pluginRoot() (string, error) {
 	if home == "" {
 		home = filepath.Join(os.Getenv("HOME"), ".local", "share")
 	}
-	return unpack(files, filepath.Join(home, "woodshed"))
+	return unpack(files, filepath.Join(home, "vimshed"))
 }
 
 // unpack writes fsys to dir unless dir holds these files already, as its
@@ -122,21 +122,21 @@ func unpack(fsys fs.FS, dir string) (string, error) {
 }
 
 func stateDir() string {
-	if dir := os.Getenv("WOODSHED_STATE_DIR"); dir != "" {
+	if dir := os.Getenv("VIMSHED_STATE_DIR"); dir != "" {
 		return dir
 	}
 	home := os.Getenv("XDG_STATE_HOME")
 	if home == "" {
 		home = filepath.Join(os.Getenv("HOME"), ".local", "state")
 	}
-	return filepath.Join(home, "woodshed")
+	return filepath.Join(home, "vimshed")
 }
 
 func drillDir() string {
-	if dir := os.Getenv("WOODSHED_DRILL_DIR"); dir != "" {
+	if dir := os.Getenv("VIMSHED_DRILL_DIR"); dir != "" {
 		return dir
 	}
-	return filepath.Join(os.Getenv("HOME"), ".vim", "woodshed", "drills")
+	return filepath.Join(os.Getenv("HOME"), ".vim", "vimshed", "drills")
 }
 
 type screen int
@@ -474,8 +474,8 @@ func (m *model) start(p Planned, fromSession bool) tea.Cmd {
 	}
 	cmd := exec.Command("vim",
 		"-c", "set runtimepath^="+vimEscape(m.catalog.Root),
-		"-c", "runtime plugin/woodshed.vim", // :ShedNote, if not installed as a package
-		"-c", "call woodshed#Run("+vimString(path)+")")
+		"-c", "runtime plugin/vimshed.vim", // :ShedNote, if not installed as a package
+		"-c", "call vimshed#Run("+vimString(path)+")")
 	return tea.ExecProcess(cmd, func(err error) tea.Msg { return roundDone{p, request, before, fromSession, err} })
 }
 
@@ -584,7 +584,7 @@ func (m *model) View() tea.View {
 	// Whatever a screen drew, nothing reaches past the window.
 	v := tea.NewView(lipgloss.NewStyle().MaxWidth(m.width).MaxHeight(m.height).Render(content))
 	v.AltScreen = true
-	v.WindowTitle = "Woodshed"
+	v.WindowTitle = "Vimshed"
 	return v
 }
 

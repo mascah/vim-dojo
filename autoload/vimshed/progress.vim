@@ -4,10 +4,10 @@ let s:cache_dir = ''
 let s:pending = {}
 let s:attempt = 0
 
-function! woodshed#progress#Directory() abort
+function! vimshed#progress#Directory() abort
   let home = empty($XDG_STATE_HOME) ? expand('~/.local/state') : $XDG_STATE_HOME
-  let default = empty($WOODSHED_STATE_DIR) ? home . '/woodshed' : $WOODSHED_STATE_DIR
-  let dir = expand(get(g:, 'woodshed_state_dir', default))
+  let default = empty($VIMSHED_STATE_DIR) ? home . '/vimshed' : $VIMSHED_STATE_DIR
+  let dir = expand(get(g:, 'vimshed_state_dir', default))
   if dir !=# s:cache_dir
     let s:cache_dir = dir
     let s:pending = {}
@@ -15,7 +15,7 @@ function! woodshed#progress#Directory() abort
   return dir
 endfunction
 
-function! woodshed#progress#Attempt() abort
+function! vimshed#progress#Attempt() abort
   let s:attempt += 1
   return printf('%012d-%010d-%06d.json', localtime(), getpid(), s:attempt)
 endfunction
@@ -24,8 +24,8 @@ endfunction
 " seconds; a round record the lesson, kind, clean count, goals, whether
 " it passed, and seconds. Never the keys themselves. A record that could not
 " be written is tried again with the next.
-function! woodshed#progress#Record(attempt, record) abort
-  let dir = woodshed#progress#Directory()
+function! vimshed#progress#Record(attempt, record) abort
+  let dir = vimshed#progress#Directory()
   let s:pending[a:attempt] = extend({'time': localtime()}, a:record)
   for [attempt, record] in items(s:pending)
     if s:Write(dir . '/' . attempt, record)
@@ -48,9 +48,9 @@ function! s:Write(path, record) abort
 endfunction
 
 " Friction inbox: one file per note under inbox/ in the state directory.
-function! woodshed#progress#Note(lines, ft, note) abort
-  let dir = woodshed#progress#Directory() . '/inbox'
-  let path = dir . '/' . woodshed#progress#Attempt()
+function! vimshed#progress#Note(lines, ft, note) abort
+  let dir = vimshed#progress#Directory() . '/inbox'
+  let path = dir . '/' . vimshed#progress#Attempt()
   let entry = {'time': localtime(), 'ft': a:ft, 'note': a:note, 'lines': a:lines}
   return s:Write(path, entry) ? path : ''
 endfunction

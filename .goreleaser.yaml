@@ -1,6 +1,6 @@
 version: 2
 
-project_name: woodshed
+project_name: vimshed
 
 builds:
   - id: shed
@@ -22,7 +22,7 @@ builds:
       - -X main.version={{ .Version }}
 
 archives:
-  - id: woodshed
+  - id: vimshed
     # No version in the name, so releases/latest/download/<name> always works
     # for install.sh.
     name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"
