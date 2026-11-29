@@ -51,7 +51,7 @@ jobs:
           TAG: ${{ steps.release.outputs.tag_name }}
         run: |
           dir=$(mktemp -d)
-          WOODSHED_INSTALL_DIR="$dir" sh install.sh "$TAG"
+          VIMSHED_INSTALL_DIR="$dir" sh install.sh "$TAG"
           got=$("$dir/shed" version)
           echo "$got"
           test "$got" = "shed ${TAG#v}"

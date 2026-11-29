@@ -16,7 +16,7 @@ just test      # the shell's Go tests and the runner's headless Vim suite
 just check     # gofmt, vet, both suites, and test/typing.sh; run before every commit
 ```
 
-`WOODSHED_SECTION=foundations just test` checks the drill solutions of one
+`VIMSHED_SECTION=foundations just test` checks the drill solutions of one
 section only. `test/typing.sh` types real keys into Vim through tmux, with
 pauses, and plays a round from the shell end to end; it is skipped where tmux
 is missing. CI runs `just check` on Linux, with Vim built from source once and cached.

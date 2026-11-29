@@ -1,40 +1,40 @@
-# Woodshed
+# Vimshed
 
 Editing practice in your own Vim. The shed teaches one lesson at a time in
 rounds of ten goals, counts the keys you use against par, and brings lessons
 back for review when they are due. Practice happens in scratch buffers with your own
 mappings.
 
-Woodshed needs Vim 9.1.0597 or later, on macOS or Linux. Install it with:
+Vimshed needs Vim 9.1.0597 or later, on macOS or Linux. Install it with:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/mascah/woodshed/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/mascah/vimshed/main/install.sh | sh
 shed
 ```
 
 The script installs the latest `shed` in `~/.local/bin`, or in the folder
-`WOODSHED_INSTALL_DIR` names. It checks the download against the release's
+`VIMSHED_INSTALL_DIR` names. It checks the download against the release's
 checksums, and installs nothing if they differ. Run it again to upgrade; your
 progress is kept. To install a given version, name its tag: `sh -s -- v0.1.0`
-in place of `sh`. With Go, `go install github.com/mascah/woodshed@latest`
-installs it as `woodshed`. `shed version` says which version you have.
+in place of `sh`. With Go, `go install github.com/mascah/vimshed@latest`
+installs it as `vimshed`. `shed version` says which version you have.
 
 `shed` opens the dashboard in your terminal. Each round runs in your own `vim`,
 with your config, and you are back at the dashboard when it ends. The lessons
 and the shed's Vim files are built into `shed`, which writes them to
-`~/.local/share/woodshed`, under `XDG_DATA_HOME` when that is set, for Vim to
+`~/.local/share/vimshed`, under `XDG_DATA_HOME` when that is set, for Vim to
 read, and again after an upgrade. A build that sits next to `lessons/`, as in
-a checkout, reads those instead; set `WOODSHED_ROOT` to use another folder.
+a checkout, reads those instead; set `VIMSHED_ROOT` to use another folder.
 
 Practice needs no Vim plugin. For `:ShedNote` in your everyday Vim, the shed's
 only Vim command, install this repository as one: with vim-plug,
-`Plug 'mascah/woodshed'`, or as a package,
-`git clone https://github.com/mascah/woodshed ~/.vim/pack/woodshed/start/woodshed`.
+`Plug 'mascah/vimshed'`, or as a package,
+`git clone https://github.com/mascah/vimshed ~/.vim/pack/vimshed/start/vimshed`.
 
 ## The dashboard
 
 ```
- WOODSHED  practice in your own Vim  1 in inbox · ~/.local/state/woodshed/inbox
+ VIMSHED  practice in your own Vim  1 in inbox · ~/.local/state/vimshed/inbox
 ╭─ Due today ──────╮╭─ Streak ─────────╮╭─ Solid ──────────╮╭─ This week ──────╮
 │ 3 lessons        ││ 6 days           ││ 11 of 53         ││ 83% clean        │
 │ █▁▆▃▃▃▃ 7 days   ││ ▁▁▅▅▅▅▁█▅▅▂▂▅▁   ││ ━━━━━━━━━━━  21% ││ ██▇██▅▆▇▇▇▆▇▅▇▇▆ │
@@ -126,7 +126,7 @@ There is no check key. The shed checks after every Normal-mode change, when you
 leave Insert mode, and when the cursor moves, and opens the next goal as soon as
 one is solved. Text that has to change is highlighted, and so is the target of a
 goal that only moves the cursor, except where finding it is the exercise. Put
-`let g:woodshed_highlight = 0` in your vimrc to turn the highlight off.
+`let g:vimshed_highlight = 0` in your vimrc to turn the highlight off.
 
 A goal is **clean** when you solve it without a hint in at most two keys more
 than par, the length of the shed’s solution. Which keys you use does not
@@ -149,15 +149,15 @@ round moves it up a box, and one that does not pass sends it back to the first.
 Review intervals are 1, 3, 7, 14, and 30 days. Leaving a round early keeps the
 goals you did in the record and moves nothing.
 
-The demo plays one key every 400 milliseconds. Set `g:woodshed_demo_delay` to
+The demo plays one key every 400 milliseconds. Set `g:vimshed_demo_delay` to
 another number of milliseconds to change that.
 
 ## Your data
 
 Everything stays on this machine. The shed records drill IDs, times, outcomes,
-key counts, seconds, and each round's clean count in `${XDG_STATE_HOME:-$HOME/.local/state}/woodshed`,
+key counts, seconds, and each round's clean count in `${XDG_STATE_HOME:-$HOME/.local/state}/vimshed`,
 never the keys you typed. Key capture covers only the practice buffer. Set
-`WOODSHED_STATE_DIR` in your environment to choose another location; the
+`VIMSHED_STATE_DIR` in your environment to choose another location; the
 shell, its rounds, and `:ShedNote` all read it. The shell hands Vim each round
 in `round.json` there. Progress
 from v2 of the shed, graded by a key count that dropped keys, does not carry
@@ -165,8 +165,8 @@ over; its files are left in place.
 
 ## Custom drills
 
-Save one JSON object per `.json` file in `~/.vim/woodshed/drills/`, or set
-`WOODSHED_DRILL_DIR` to your own directory. A custom drill joins the rounds
+Save one JSON object per `.json` file in `~/.vim/vimshed/drills/`, or set
+`VIMSHED_DRILL_DIR` to your own directory. A custom drill joins the rounds
 of the lesson its `technique` names, after the generated goals, or stands as a
 lesson of its own under Custom. A file Vim cannot load is left out of its
 round; see `:messages` there.

@@ -1,4 +1,4 @@
-module github.com/mascah/woodshed
+module github.com/mascah/vimshed
 
 go 1.26.2
 
